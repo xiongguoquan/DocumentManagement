@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.documentmanagement.mapper.DownloadFileMapper">
+    <resultMap id="DownloadFileResultMap" type="com.example.documentmanagement.po.DownloadFile">
+        <id property="downLoadId" column="downLoadId"/>
+        <result property="downLoadTime" column="downLoadTime"/>
+        <!-- File 关联映射 -->
+        <association property="file" javaType="com.example.documentmanagement.po.File">
+            <id property="fileId" column="fileId"/>
+            <result property="fileName" column="fileName"/>
+            <result property="userName" column="userName_file"/>
+            <result property="fileSize" column="fileSize"/>
+            <result property="text" column="text"/>
+            <result property="createTime" column="createTime"/>
+            <result property="corrTime" column="corrTime"/>
+        </association>
+
+        <!-- User 关联映射 -->
+        <association property="user" javaType="com.example.documentmanagement.po.User">
+            <id property="userId" column="userId"/>
+            <result property="userName" column="userName"/>
+            <result property="loginName" column="loginName"/>
+            <result property="password" column="password"/>
+            <result property="phone" column="phone"/>
+            <association property="role" javaType="com.example.documentmanagement.po.Role">
+                <id property="roleId" column="roleId"/>
+                <result property="roleName" column="role"/> <!-- 假设 roleName 表中存储角色名称的字段名为 roleName -->
+            </association>
+        </association>
+
+
+    </resultMap>
+    <select id="findDownloadFilesByUserId" parameterType="int" resultMap="DownloadFileResultMap">
+        SELECT
+            df.downLoadId,
+            df.userId,
+            u.userName,
+            u.loginName,
+            u.password,
+            u.phone,
+            u.roleId,
+            r.role,
+            df.fileId,
+            f.fileName,
+            f.userName as userName_file,
+            f.fileSize,
+            f.text,
+            f.createTime,
+            f.corrTime,
+            df.downLoadTime
+        FROM download_file df
+                 LEFT JOIN user u ON df.userId = u.userId
+                 LEFT JOIN role r ON u.roleId = r.roleId
+                 LEFT JOIN down_file_store f ON df.fileId = f.fileId
+        WHERE df.userId = #{userId}
+    </select>
+
+    <select id="findDownLoadFilesByFileId" parameterType="int" resultMap="DownloadFileResultMap">
+        SELECT
+            df.downLoadId,
+            df.userId,
+            u.userName,
+            u.loginName,
+            u.password,
+            u.phone,
+            u.roleId,
+            r.role,
+            df.fileId,
+            f.fileName,
+            f.userName,
+            f.fileSize,
+            f.text,
+            f.createTime,
+            f.corrTime,
+            df.downLoadTime
+        FROM download_file df
+                 LEFT JOIN user u ON df.userId = u.userId
+                 LEFT JOIN role r ON u.roleId = r.roleId
+                 LEFT JOIN down_file_store f ON df.fileId = f.fileId
+        WHERE df.fileId = #{fileId}
+    </select>
+
+    <select id="findFilesByDownLoadId" parameterType="int" resultMap="DownloadFileResultMap">
+        SELECT
+            df.downLoadId,
+            df.userId,
+            u.userName,
+            u.loginName,
+            u.password,
+            u.phone,
+            u.roleId,
+            r.role,
+            df.fileId,
+            f.fileName,
+            f.userName,
+            f.fileSize,
+            f.text,
+            f.createTime,
+            f.corrTime,
+            df.downLoadTime
+        FROM download_file df
+                 LEFT JOIN user u ON df.userId = u.userId
+                 LEFT JOIN role r ON u.roleId = r.roleId
+                 LEFT JOIN down_file_store f ON df.fileId = f.fileId
+        WHERE df.downLoadId = #{downLoadId}
+    </select>
+
+    <insert id="addDownloadFile" parameterType="com.example.documentmanagement.po.DownloadFile" keyProperty="downLoadId" useGeneratedKeys="true">
+        INSERT INTO download_file (userId, fileId, downLoadTime)
+        VALUES (#{user.userId}, #{file.fileId}, #{downLoadTime})
+    </insert>
+    <delete id="deleteFileByDownLoadId" parameterType="Integer">
+        delete from download_file where downLoadId=#{downLoadId};
+    </delete>
+
+    <select id="findDownloadFilesByUserIdAndFileId" parameterType="com.example.documentmanagement.po.UserId_FileId" resultMap="DownloadFileResultMap">
+        SELECT
+            df.downLoadId,
+            df.userId,
+            u.userName,
+            u.loginName,
+            u.password,
+            u.phone,
+            u.roleId,
+            r.role,
+            df.fileId,
+            f.fileName,
+            f.userName,
+            f.fileSize,
+            f.text,
+            f.createTime,
+            f.corrTime,
+            df.downLoadTime
+        FROM download_file df
+                 LEFT JOIN user u ON df.userId = u.userId
+                 LEFT JOIN role r ON u.roleId = r.roleId
+                 LEFT JOIN down_file_store f ON df.fileId = f.fileId
+        WHERE df.userId = #{userId} and df.fileId= #{fileId}
+    </select>
+</mapper>

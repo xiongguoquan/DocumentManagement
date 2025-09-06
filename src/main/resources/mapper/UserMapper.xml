@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.documentmanagement.mapper.UserMapper">
+    <resultMap id="UserResultMap" type="com.example.documentmanagement.po.User">
+        <id property="userId" column="userId"/>
+        <result property="userName" column="userName"/>
+        <result property="loginName" column="loginName"/>
+        <result property="password" column="password"/>
+        <result property="phone" column="phone"/>
+        <association property="role" javaType="com.example.documentmanagement.po.Role">
+            <id property="roleId" column="roleId"/>
+            <result property="roleName" column="role"/>
+        </association>
+    </resultMap>
+
+    <select id="findUserByLoginName" parameterType="String" resultMap="UserResultMap">
+        SELECT
+            u.userId,
+            u.userName,
+            u.loginName,
+            u.password,
+            u.phone,
+            u.roleId,
+            r.role -- 确保查询中包含 roleName 字段
+        FROM user u
+                 LEFT JOIN role r ON u.roleId = r.roleId
+        WHERE u.loginName = #{loginName}
+    </select>
+    <select id="findUserByUserId" parameterType="int" resultMap="UserResultMap">
+        SELECT
+            u.userId,
+            u.userName,
+            u.loginName,
+            u.password,
+            u.phone,
+            r.roleId,
+            r.role as roleName  -- 确保列名与 Role 类的属性名匹配
+        FROM user u
+                 LEFT JOIN role r ON u.roleId = r.roleId
+        WHERE u.userId = #{userId}  -- 使用 userId 作为查询条件
+    </select>
+    <select id="findAllUsers" resultMap="UserResultMap">
+        SELECT
+            u.userId,
+            u.userName,
+            u.loginName,
+            u.password,
+            u.phone,
+            u.roleId,
+            r.role -- 确保查询中包含 roleName 字段
+        FROM user u
+                 LEFT JOIN role r ON u.roleId = r.roleId
+    </select>
+
+    <!-- 其他 SQL 语句保持不变 -->
+    <insert id="addUser" parameterType="com.example.documentmanagement.po.User" keyProperty="userId" useGeneratedKeys="true">
+        INSERT INTO user (userName, loginName, password, phone, roleId)
+        VALUES (#{userName}, #{loginName}, #{password}, #{phone}, #{role.roleId})
+    </insert>
+
+    <update id="updateUser" parameterType="com.example.documentmanagement.po.User">
+        UPDATE user
+        SET userName = #{userName},
+            loginName = #{loginName},
+            password = #{password},
+            phone = #{phone},
+            roleId = #{role.roleId} -- 使用 roleName.roleId
+        WHERE userId = #{userId}
+    </update>
+    <delete id="deleteUserByUserId" parameterType="Integer">
+        delete from user where userId=#{userId};
+    </delete>
+    <!-- 其他语句保持不变 -->
+    <update id="updatePassword" parameterType="User">
+        update user set password=#{password} where loginName=#{loginName};
+    </update>
+    <update id="resetPassword" parameterType="Integer">
+        update user set password='888888' where userId=#{userId};
+    </update>
+</mapper>

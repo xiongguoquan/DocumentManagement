@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>学生下载文档</title>
+</head>
+<body>
+<div th:fragment="student_download_files">
+    <div class='row-fluid' id='content-wrapper'>
+        <div class='span12'>
+            <div class='page-header'>
+                <h1 class='pull-left'> <i class='icon-dashboard'></i> <span>下载文档</span> </h1>
+            </div>
+        </div>
+        <div class='span12 box bordered-box green-border' style='margin-left:0px;'>
+            <div class='box-header sea-blue-background'>
+                <div class='title'>文档信息列表</div>
+            </div>
+            <div class='box-content box-no-padding'>
+                <div class='responsive-table'>
+                    <div class='scrollable-area'>
+                        <table class='table table-bordered table-hover table-striped' style='margin-bottom:0;'>
+                            <thead>
+                            <tr><th>文档名称</th><th>上传者</th><th>文档大小</th><th>上传时间</th><th>修改时间</th><th>下载时间</th><th>操作</th></tr>
+                            </thead>
+                            <tbody>
+                            <tr th:id="${downFile.downLoadId}" th:each="downFile:${pageInfo.list}">
+                                <td th:text="${downFile.file.fileName}"></td>
+                                <td th:text="${downFile.file.userName}"></td>
+                                <td th:text="${downFile.file.fileSize}"></td>
+                                <td th:text="${downFile.file.createTime}"></td>
+                                <td th:text="${downFile.file.corrTime}"></td>
+                                <td th:text="${downFile.downLoadTime}"></td>
+                                <td width="150">
+                                    <div class='text-center'>
+                                        <a class='btn btn-danger btn-mini' href='#' th:onclick="deleteFile([[${downFile.downLoadId}]]);">删除</a>
+                                        <a class='btn btn-danger btn-mini' href='#' th:onclick="lookFile([[${downFile.file.fileId}]]);">查看</a>
+                                    </div>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <a th:href="@{/to_home_page(homePage=1,page=1)}">首页</a>
+            <a th:href="@{/to_home_page(homePage=1,page=${pageInfo.hasPreviousPage}?${pageInfo.prePage}:1)}">上一页</a>
+            <a th:href="@{/to_home_page(homePage=1,page=${pageInfo.hasNextPage}?${pageInfo.nextPage}:${pageInfo.pages})}">下一页</a>
+            <a th:href="@{/to_home_page(homePage=1,page=${pageInfo.pages})}">尾页</a>
+            当前 <span th:text="${pageInfo.pageNum}"></span> 页,总<span th:text="${pageInfo.pages}"></span> 页,共<span th:text="${pageInfo.total}"></span> 条记录<br/>
+        </div>
+    </div>
+    <div class='modal hide fade' id='modal-view-file' tabindex='-1' style='margin-top:30px;'>
+        <div class='modal-header'>
+            <h3 id="view_title_text">查看文档</h3>
+        </div>
+        <div class='modal-body'>
+            <div class='control-group'>
+                <label class='control-label'>文档名称</label>
+                <div style=" border: 1px solid #ccc;padding: 5px;margin-bottom: 5px;">
+                    <p><strong></strong><span id="view-file-name"></span></p>
+                </div>
+            </div>
+            <div class='control-group'>
+                <label class='control-label'>上传者</label>
+                <div style=" border: 1px solid #ccc;padding: 5px;margin-bottom: 5px;">
+                    <p><strong></strong><span id="view-user-name"></span></p>
+                </div>
+            </div>
+            <div class='control-group'>
+                <label class='control-label'>文档大小</label>
+                <div style=" border: 1px solid #ccc;padding: 5px;margin-bottom: 5px;">
+                    <p><strong></strong><span id="view-file-size"></span></p>
+                </div>
+            </div>
+            <div class='control-group'>
+                <label class='control-label'>文档内容</label>
+                <div class='controls'>
+                    <textarea class='span5' id='text' name="text" placeholder='文档内容' style="padding: 5px; margin-bottom: 5px; overflow-y: auto; max-height: 200px; height: 100px; width: 500px;"></textarea>
+                </div>
+            </div>
+            <div class='control-group'>
+                <label class='control-label'>上传时间</label>
+                <div style=" border: 1px solid #ccc;padding: 5px;margin-bottom: 5px;">
+                    <p><strong></strong><span id="view-file-createTime"></span></p>
+                </div>
+            </div>
+            <div class='control-group'>
+                <label class='control-label'>最近更新</label>
+                <div style=" border: 1px solid #ccc;padding: 5px;margin-bottom: 5px;">
+                    <p><strong></strong><span id="view-file-corrTime"></span></p>
+                </div>
+            </div>
+        </div>
+        <div class='modal-footer'>
+            <button class='btn' data-dismiss='modal'>关闭</button>
+        </div>
+    </div>
+<!--    <div class='modal hide fade' id='modal-view-file' tabindex='-1' style='margin-top:30px;'>
+        <div class='modal-header'>
+            &lt;!&ndash; <button class='close' data-dismiss='modal' type='button'>&times;</button>&ndash;&gt;
+            <h3 id="view_title_text">查看文档</h3>
+        </div>
+        <div class='modal-body'>
+            <div class='control-group'>
+                <label class='control-label'></label>
+                <div class='controls'>
+                    <p><strong>文档名称：</strong><span id="view-file-name"></span></p>
+                </div>
+            </div>
+            <div class='control-group'>
+                <label class='control-label'></label>
+                <div class='controls'>
+                    <p><strong>上传者：</strong><span id="view-user-name"></span></p>
+                </div>
+            </div>
+            <div class='control-group'>
+                <label class='control-label'></label>
+                <div class='controls'>
+                    <p><strong>文档大小：</strong><span id="view-file-size"></span></p>
+                </div>
+            </div>
+            <div class='control-group'>
+                <label class='control-label'></label>
+                <div class='controls'>
+                    <p><strong>文档内容：</strong><span id="text"></span></p>
+                </div>
+            </div>
+            <div class='control-group'>
+                <label class='control-label'></label>
+                <div class='controls'>
+                    <p><strong>上传时间：</strong><span id="view-file-createTime"></span></p>
+                </div>
+            </div>
+            <div class='control-group'>
+                <label class='control-label'></label>
+                <div class='controls'>
+                    <p><strong>最近更新：</strong><span id="view-file-corrTime"></span></p>
+                </div>
+            </div>
+        </div>
+        <div class='modal-footer'>
+            <button class='btn' data-dismiss='modal'>关闭</button>
+        </div>
+    </div>-->
+
+    <script type="text/javascript">
+        function deleteFile(downLoadId) {
+            if (!confirm("确定要删除吗？"))
+                return;
+            console.log("aaa")
+            $.post("/download/to_delete_file",{"downLoadId":downLoadId},
+                function(data){
+                    console.log("bbb")
+                    if(data == "SUCCESS"){
+                        console.log("进来了")
+                        $("#" + downLoadId).remove();
+                        alert("删除成功！");
+                    }else{
+                        alert("删除文档失败！");
+                    }
+                }).fail(function(jqXHR, textStatus, errorThrown) {
+                console.error("AJAX 请求失败: " + textStatus + ", " + errorThrown);
+                alert("获取用户信息失败，请检查网络连接或联系管理员！");
+            });
+        }
+
+        function lookFile(fileId) {
+            console.log("aaaa");
+            $.post("/download/to_look_file", {"fileId": fileId}, function(data) {
+                console.log("bbb");
+                if (data != null) {
+                    console.log("ccc");
+                    $("#view_title_text").text("查看文档");
+                    $('#view-file-name').text(data.fileName);
+                    $('#view-user-name').text(data.userName);
+                    $('#view-file-size').text(data.fileSize);
+                    $('#view-file-createTime').text(data.createTime);
+                    $('#view-file-corrTime').text(data.corrTime);
+                    $('#text').text(data.text);
+
+                    $("#modal-view-file").modal('show');
+                } else {
+                    alert("获取失败，未找到文档信息。");
+                }
+            }).fail(function(jqXHR, textStatus, errorThrown) {
+                console.error("AJAX 请求失败: " + textStatus + ", " + errorThrown);
+                alert("获取用户信息失败，请检查网络连接或联系管理员！");
+            });
+        }
+
+    </script>
+</div>
+</body>
+</html>

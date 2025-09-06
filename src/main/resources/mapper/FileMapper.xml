@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.documentmanagement.mapper.FileMapper">
+    <resultMap id="FileResultMap" type="com.example.documentmanagement.po.File">
+        <id property="fileId" column="fileId"/>
+        <result property="fileName" column="fileName"/>
+        <result property="userName" column="userName"/>
+        <result property="fileSize" column="fileSize"/>
+        <result property="text" column="text"/>
+        <result property="createTime" column="createTime"/>
+        <result property="corrTime" column="corrTime"/>
+    </resultMap>
+
+    <select id="findAllFiles" resultMap="FileResultMap">
+        SELECT * FROM file
+    </select>
+    <select id="findFileByFileName" parameterType="String" resultMap="FileResultMap">
+        SELECT * FROM file WHERE fileName = #{fileName}
+    </select>
+    <select id="findFileByFileId" parameterType="int" resultMap="FileResultMap">
+        SELECT * FROM file WHERE fileId = #{fileId}
+    </select>
+
+    <insert id="addFile" parameterType="com.example.documentmanagement.po.File" keyProperty="fileId" useGeneratedKeys="true">
+        INSERT INTO file (fileName, userName,fileSize, text,createTime, corrTime)
+        VALUES (#{fileName},#{userName}, #{fileSize},#{text}, #{createTime}, #{corrTime})
+    </insert>
+
+    <insert id="addFileFromStore" parameterType="com.example.documentmanagement.po.File">
+        INSERT INTO file (fileId, fileName, userName, fileSize, text,createTime, corrTime)
+        VALUES (
+                   #{fileId},
+                   #{fileName},
+                   #{userName},
+                   #{fileSize},
+                   #{text},
+                   #{createTime},
+                   #{corrTime}
+               )
+    </insert>
+
+
+    <update id="updateFile" parameterType="com.example.documentmanagement.po.File">
+        UPDATE file
+        SET fileName = #{fileName}, userName=#{userName},fileSize = #{fileSize}, text = #{text},createTime = #{createTime}, corrTime = #{corrTime}
+        WHERE fileId = #{fileId}
+    </update>
+
+    <delete id="deleteFile" parameterType="int">
+        DELETE FROM file WHERE fileId = #{fileId}
+    </delete>
+</mapper>

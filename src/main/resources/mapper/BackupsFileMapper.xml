@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.documentmanagement.mapper.BackupsFileMapper">
+    <resultMap id="FileResultMap" type="com.example.documentmanagement.po.File">
+        <id property="fileId" column="file_id"/>
+        <result property="fileName" column="file_name"/>
+        <result property="userName" column="user_name"/>
+        <result property="fileSize" column="file_size"/>
+        <result property="text" column="text"/>
+        <result property="createTime" column="create_time"/>
+        <result property="corrTime" column="corr_time"/>
+    </resultMap>
+
+    <select id="findAllFiles" resultMap="FileResultMap">
+        SELECT * FROM backups_file
+    </select>
+    <select id="findFileFromBackupsByFileName" parameterType="String" resultMap="FileResultMap">
+        SELECT * FROM backups_file WHERE file_name = #{fileName}
+    </select>
+    <select id="findFileFromBackupsByFileId" parameterType="int" resultMap="FileResultMap">
+        SELECT * FROM backups_file WHERE file_id = #{fileId}
+    </select>
+
+    <insert id="addFileToBackups" parameterType="com.example.documentmanagement.po.File">
+        INSERT INTO backups_file (file_id,file_name, user_name,file_size, text,create_time, corr_time)
+        VALUES (#{fileId},#{fileName},#{userName}, #{fileSize}, #{text}, #{createTime}, #{corrTime})
+    </insert>
+
+
+    <delete id="deleteFileFromBackups" parameterType="int">
+        DELETE FROM backups_file WHERE file_id = #{fileId}
+    </delete>
+</mapper>
