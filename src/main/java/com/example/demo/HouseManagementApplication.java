@@ -1,13 +1,13 @@
-package com.example.documentmanagement;
+package com.example.demo;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 @SpringBootApplication
-public class DocumentManagementApplication {
+public class HouseManagementApplication {
 
 	public static void main(String[] args) {
-		SpringApplication.run(DocumentManagementApplication.class, args);
+		SpringApplication.run(HouseManagementApplication.class, args);
 	}
 
 }
